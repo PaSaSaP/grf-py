@@ -1755,7 +1755,8 @@ class Switch(Action, ReferenceableAction, ReferencingAction):
         if self.subroutines is not None:
             yield from self.subroutines.values()
         yield from (r.ref for r in self._ranges)
-        yield self.default
+        if self.default is not None:
+            yield self.default
 
     def set_refs(self, refs):
         it = iter(refs)
@@ -1764,7 +1765,8 @@ class Switch(Action, ReferenceableAction, ReferencingAction):
                 self.subroutines[k] = next(it)
         for r in self._ranges:
             r.ref = next(it)
-        self.default = next(it)
+        if self.default is not None:
+            self.default = next(it)
 
     @property
     def parsed_code(self):
@@ -1818,7 +1820,7 @@ class Switch(Action, ReferenceableAction, ReferencingAction):
         res += bytes((len(ranges) // 10,))
         res += ranges
 
-        res += struct.pack('<H', get_ref_id(self.default))
+        res += struct.pack('<H', get_ref_id(self.default) if self.default is not None else 0)
         return res
 
     def py(self, context):
@@ -1845,7 +1847,11 @@ class Switch(Action, ReferenceableAction, ReferencingAction):
             self.related_scope == action.related_scope and
             self.code == action.code and
             self._ranges == action._ranges and
-            ref_eq(self.default, action.default)
+            (
+                self.default is None and action.default is None
+                or self.default is not None and action.default is not None
+                and ref_eq(self.default, action.default)
+            )
         )
 
 

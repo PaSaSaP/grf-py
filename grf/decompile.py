@@ -608,7 +608,7 @@ def decode_action2(data, context):
             high = d.get_var(group_size)
             ranges.append(grf.Range(low, high, grf.Ref(group)))
 
-        default_group = grf.Ref(d.get_word())
+        default_group = grf.Ref(d.get_word()) if n_ranges > 0 else None
 
         for c in code:
             c.simplify()
