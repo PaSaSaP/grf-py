@@ -670,6 +670,7 @@ def decode_action2(data, context):
             outputs=outputs,
             do_again=do_again,
             version=version,
+            ref_id=ref_id,
         )]
 
 

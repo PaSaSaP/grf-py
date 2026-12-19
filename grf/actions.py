@@ -1906,8 +1906,8 @@ class RandomSwitch(Action, ReferenceableAction, ReferencingAction):
         )'''
 
 
-class IndustryProductionCallback(Action):
-    def __init__(self, *, inputs, outputs, do_again, version=2):
+class IndustryProductionCallback(Action, ReferenceableAction):
+    def __init__(self, *, inputs, outputs, do_again, version=2, ref_id=None):
         assert isinstance(version, int)
         assert 0 <= version <= 2, version
         if version < 2:
@@ -1918,6 +1918,7 @@ class IndustryProductionCallback(Action):
             assert len(outputs) < 256, len(outputs)
 
         super().__init__()
+        self.ref_id = ref_id
         self.version = version
         self.inputs = inputs
         self.outputs = outputs
@@ -1947,7 +1948,7 @@ class IndustryProductionCallback(Action):
     def py(self, context):
         return f'''
         {self.__class__.__name__}(
-            version={self.version},
+            version={self.version},{self._py_ref_id(context)}
             inputs={self.inputs!r},
             outputs={self.outputs!r},
             do_again={self.do_again},
