@@ -877,7 +877,7 @@ def decode_actionD(data, context):
     source1 = data[2]
     source2 = data[3]
     value = None
-    if source1 == 0xff or source2 == 0xff:
+    if source1 == 0xff or source2 in (0xff, 0xfe):
         value, _ = read_dword(data, 4)
     fmt = OPERATIONS[operation]
     sf = lambda x: f'[{x:02x}]' if x != 0xff else str(value)
